@@ -39,7 +39,19 @@ Motivo: muchos escaneos e intentos de intrusión en las últimas semanas.
   lo más urgente es SSH con contraseña y paneles abiertos a internet.
 - [x] Revisión del código de Remoto QF: 2 altos, 3 medios (detalle fuera del repo).
 
-## Fase 3 — Arreglos (según resultados) ⏳ ESPERANDO PERMISO DEL DUEÑO
+## Fase 3 — Arreglos (según resultados) ⏳ EN CURSO (aprobado 1 dic)
+Hecho y verificado el 1 dic 2026:
+- [x] SSH solo con llaves, root sin contraseña, X11 apagado, MaxAuthTries 3 en correo, ERP, apps y qfcorp
+  (archivo `/etc/ssh/sshd_config.d/00-qf-seguridad.conf`; respaldo en `/root/respaldo-qf-20261201`).
+  Probado: entrar con contraseña da "Permission denied (publickey)".
+- [x] fail2ban: SSH 1 día tras 3 intentos; correo/panel 1 h; reincidentes 7 días en ERP y apps
+  (`/etc/fail2ban/jail.d/zz-qf-seguridad.local`, con lista blanca de la oficina, Tailscale y los VPS).
+- [x] ERP: puertos de Docker 8080/8081/4443 (Nginx Proxy Manager) cerrados a internet
+  (servicio `qf-docker-user`). Sitios siguen abriendo.
+- [x] ERP: firewall UFW activo (22, 80, 443 y redes de Docker).
+- [x] Correo: panel Hestia 8083 solo desde la oficina y Tailscale.
+- [x] Remoto QF: arreglo de permisos con mayúsculas (PR remoto-qf #11), instalación esperando a que no haya terminales abiertas.
+Pendiente:
 Pendientes conocidos de antes (el detalle está en las notas del chat, no aquí, porque el repo es público):
 - [ ] Rotar el token del bot de alertas y guardarlo en un archivo con permiso 600.
 - [ ] Revisar y quitar llaves SSH antiguas que ya no se usan.
