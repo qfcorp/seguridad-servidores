@@ -51,6 +51,12 @@ Hecho y verificado el 1 dic 2026:
 - [x] ERP: firewall UFW activo (22, 80, 443 y redes de Docker).
 - [x] Correo: panel Hestia 8083 solo desde la oficina y Tailscale.
 - [x] Remoto QF: arreglo de permisos con mayúsculas (PR remoto-qf #11), instalación esperando a que no haya terminales abiertas.
+- [x] SSH cerrado a internet en correo, ERP y apps: solo oficina, Tailscale y los propios servidores
+  (UFW en ERP/apps, firewall de Hestia en correo). Remoto sigue entrando a los 5.
+- [x] Hallazgo: robots adivinaron la contraseña de root del ERP (7 y 12 nov, sesiones de 2 s).
+  Sin rastros de persistencia. Contraseña de root bloqueada; SSH ya sin contraseñas.
+- [x] CrowdSec + bloqueador iptables en los 3 VPS (`instalar_crowdsec.sh`; lista blanca solo en
+  cada servidor). En el ERP la API local va en 127.0.0.1:8091 (8080 lo usa Nginx Proxy Manager).
 Pendiente:
 Pendientes conocidos de antes (el detalle está en las notas del chat, no aquí, porque el repo es público):
 - [ ] Rotar el token del bot de alertas y guardarlo en un archivo con permiso 600.
@@ -73,3 +79,4 @@ Arreglos típicos que probablemente salgan:
 ## Registro de cambios
 - 2026-11-07: v1.0 del script creada y probada.
 - 2026-12-01: añadido `revision_ataques.sh`, `resumen.sh` y quinto servidor (qfai). Fase 2 terminada (qfai parcial).
+- 2026-12-01: Fase 3: SSH solo llaves y cerrado a internet, fail2ban, firewall ERP, CrowdSec en los 3 VPS.
