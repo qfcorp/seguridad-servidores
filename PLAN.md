@@ -28,13 +28,18 @@ Motivo: muchos escaneos e intentos de intrusión en las últimas semanas.
 
 | Servidor | auditoria_seguridad.sh | revision_ataques.sh | Críticos | Avisos |
 |---|---|---|---|---|
-| Correo (HestiaCP) | ☐ | ☐ | | |
-| ERP | ☐ | ☐ | | |
-| Apps (Tukán) | ☐ | ☐ | | |
-| qfcorp | ☐ | ☐ | | |
-| qfai (Tonka) | ☐ | ☐ | | |
+| Correo (HestiaCP) | ✅ | ✅ | 0 | 6 |
+| ERP | ✅ | ✅ | 1 | 7 |
+| Apps (Tukán) | ✅ | ✅ | 1 (falsa alarma) | 7 |
+| qfcorp | ✅ | ✅ | 0 | 7 |
+| qfai (Tonka) | ☐ sin sudo | ✅ parcial | | |
 
-## Fase 3 — Arreglos (según resultados) ⏳ PENDIENTE
+- [x] Corrido el 1 dic desde Remoto QF (módulo Varios servidores). Informe priorizado guardado
+  FUERA de este repo (es público). Resumen: muchos ataques SSH, sin señales de intrusión;
+  lo más urgente es SSH con contraseña y paneles abiertos a internet.
+- [x] Revisión del código de Remoto QF: 2 altos, 3 medios (detalle fuera del repo).
+
+## Fase 3 — Arreglos (según resultados) ⏳ ESPERANDO PERMISO DEL DUEÑO
 Pendientes conocidos de antes (el detalle está en las notas del chat, no aquí, porque el repo es público):
 - [ ] Rotar el token del bot de alertas y guardarlo en un archivo con permiso 600.
 - [ ] Revisar y quitar llaves SSH antiguas que ya no se usan.
@@ -55,4 +60,4 @@ Arreglos típicos que probablemente salgan:
 
 ## Registro de cambios
 - 2026-11-07: v1.0 del script creada y probada.
-- 2026-12-01: añadido `revision_ataques.sh` y quinto servidor (qfai). Fase 2 en curso.
+- 2026-12-01: añadido `revision_ataques.sh`, `resumen.sh` y quinto servidor (qfai). Fase 2 terminada (qfai parcial).
