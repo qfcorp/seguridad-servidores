@@ -20,6 +20,16 @@ sudo less /root/auditoria_NOMBRE_FECHA.txt
 ```
 (salir con la tecla `q`)
 
+## Segundo script: quién te está atacando
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/qfcorp/seguridad-servidores/main/revision_ataques.sh -o /tmp/ataques.sh && sudo bash /tmp/ataques.sh
+```
+
+Muestra las IPs que más intentan entrar, los usuarios que prueban, los logins que sí entraron,
+fail2ban, ataques al correo y a la web, y puertos o bases de datos abiertos a internet.
+Deja el resultado en `/root/ataques_<servidor>_<fecha>.txt`.
+
 ## Qué revisa
 1. Sistema y actualizaciones
 2. Usuarios root ocultos, contraseñas vacías, sudo sin clave

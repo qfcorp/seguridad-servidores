@@ -1,9 +1,9 @@
 # Bloc de notas — Seguridad de servidores QF
 
-Última actualización: 2026-11-07
+Última actualización: 2026-12-01
 
 ## Objetivo
-Revisar los 4 equipos (VPS ERP, VPS Tukán, VPS Correos, laptop qfcorp), encontrar puertas traseras o configuraciones peligrosas y cerrarlas.
+Revisar los 5 servidores (correo/HestiaCP, ERP, apps/Tukán, qfcorp, qfai/Tonka), encontrar puertas traseras o configuraciones peligrosas y cerrarlas.
 
 ## Fase 1 — Herramienta de auditoría ✅ HECHO (7 nov 2026)
 - [x] `auditoria_seguridad.sh`: solo lee, no cambia nada. Revisa 14 áreas:
@@ -17,13 +17,22 @@ Revisar los 4 equipos (VPS ERP, VPS Tukán, VPS Correos, laptop qfcorp), encontr
   - Sin sudo → avisa y sale sin romper nada.
   - Si falta el comando `ss` → usa plan B (lee /proc/net/tcp).
 
-## Fase 2 — Correr la auditoría en cada servidor ⏳ PENDIENTE
-| Servidor | Corrida | Críticos | Avisos |
-|---|---|---|---|
-| VPS ERP | ☐ | | |
-| VPS Tukán | ☐ | | |
-| VPS Correos | ☐ | | |
-| Laptop qfcorp | ☐ | | |
+## Fase 2 — Correr la auditoría en cada servidor ⏳ EN CURSO (1 dic 2026)
+Motivo: muchos escaneos e intentos de intrusión en las últimas semanas.
+- [x] Nuevo `revision_ataques.sh` (solo lee): quién ataca y por dónde. Top IPs y usuarios
+  intentados en SSH, logins exitosos, jails de fail2ban, fallos de login de correo (Exim/Dovecot),
+  escaneos web (wp-login, .env, .git), puertos de Docker abiertos a internet, bases de datos
+  expuestas, paneles (HestiaCP, gateway 18789), Tailscale, NFS.
+- [x] Probado en entorno simulado (Ubuntu 24.04 con sshd, fail2ban, ufw, nginx y ataques falsos
+  en los logs): los dos scripts corren completos sin errores.
+
+| Servidor | auditoria_seguridad.sh | revision_ataques.sh | Críticos | Avisos |
+|---|---|---|---|---|
+| Correo (HestiaCP) | ☐ | ☐ | | |
+| ERP | ☐ | ☐ | | |
+| Apps (Tukán) | ☐ | ☐ | | |
+| qfcorp | ☐ | ☐ | | |
+| qfai (Tonka) | ☐ | ☐ | | |
 
 ## Fase 3 — Arreglos (según resultados) ⏳ PENDIENTE
 Pendientes conocidos de antes (el detalle está en las notas del chat, no aquí, porque el repo es público):
@@ -34,7 +43,7 @@ Pendientes conocidos de antes (el detalle está en las notas del chat, no aquí,
 
 Arreglos típicos que probablemente salgan:
 - [ ] SSH solo con llaves (sin contraseñas) y sin entrar directo como root.
-- [ ] fail2ban en los 4 equipos.
+- [ ] fail2ban en los 5 equipos (también jails de correo y nginx).
 - [ ] Firewall (UFW) + cerrar puertos de Docker publicados a todo internet.
 - [ ] Bases de datos (PostgreSQL/MySQL) escuchando solo en 127.0.0.1.
 - [ ] Actualizaciones automáticas de seguridad.
@@ -46,3 +55,4 @@ Arreglos típicos que probablemente salgan:
 
 ## Registro de cambios
 - 2026-11-07: v1.0 del script creada y probada.
+- 2026-12-01: añadido `revision_ataques.sh` y quinto servidor (qfai). Fase 2 en curso.
