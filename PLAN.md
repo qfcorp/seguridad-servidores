@@ -1,6 +1,6 @@
 # Bloc de notas — Seguridad de servidores QF
 
-Última actualización: 2026-12-01
+Última actualización: 2026-12-16
 
 ## Objetivo
 Revisar los 5 servidores (correo/HestiaCP, ERP, apps/Tukán, qfcorp, qfai/Tonka), encontrar puertas traseras o configuraciones peligrosas y cerrarlas.
@@ -72,6 +72,20 @@ Arreglos típicos que probablemente salgan:
 - [ ] Actualizaciones automáticas de seguridad.
 - [ ] Bloquear en nginx archivos `.git`, `.env`, `.sql`, `.bak`.
 
+## Revisión de control — 16 dic 2026 ✅ (correo, ERP, apps)
+Hecha con los conectores Tukán (solo lectura). Detalle con IPs en el informe privado, no aquí.
+- [x] SSH solo llaves sigue bien en los 3 VPS (sshd -T: sin contraseña, root solo con llave, X11 apagado, MaxAuthTries 3).
+- [x] 0 intentos SSH fallidos en 7 días: el cierre de SSH a internet funciona.
+- [x] Firewall activo en los 3 (UFW en ERP/apps, Hestia en correo), CrowdSec y fail2ban activos.
+- [x] 0 actualizaciones de seguridad pendientes, no hace falta reiniciar.
+- [x] Sin usuarios root nuevos, sin ld.so.preload, llaves SSH sin cambios raros. Los archivos nuevos en cron/systemd/sudoers son de programas propios (conector Tukán, switcher SRT, RustDesk, tareas de las apps).
+Nuevos pendientes:
+- [ ] ERP: el panel de Restreamer (puerto 13000) está abierto a internet (Docker se salta UFW). Cerrarlo igual que 8080/8081/4443.
+- [ ] Correo: quitar las reglas "casa" del firewall que apuntan a una IP de datos móviles compartida (CGNAT); usar Tailscale.
+- [ ] ERP: limpiar reglas viejas de UFW (5000/tcp y Apache Full) que ya no se usan.
+- [ ] Apps: CUPS (impresión) y Chromium instalados por snap; si no se usan, quitar CUPS.
+- [ ] qfcorp y qfai no se revisaron esta vez (no hay conector); revisar desde Remoto QF.
+
 ## Fase 4 — Vigilancia automática ⏳ PENDIENTE
 - [ ] Correr la auditoría cada semana y mandar el resumen al bot de Telegram (qfserver).
 - [ ] Avisar por Telegram si aparece un usuario nuevo, una llave SSH nueva o un PHP nuevo.
@@ -80,3 +94,4 @@ Arreglos típicos que probablemente salgan:
 - 2026-11-07: v1.0 del script creada y probada.
 - 2026-12-01: añadido `revision_ataques.sh`, `resumen.sh` y quinto servidor (qfai). Fase 2 terminada (qfai parcial).
 - 2026-12-01: Fase 3: SSH solo llaves y cerrado a internet, fail2ban, firewall ERP, CrowdSec en los 3 VPS.
+- 2026-12-16: revisión de control de los 3 VPS: protecciones del 1 dic siguen bien; 2 puntos nuevos (Restreamer abierto en ERP, regla "casa" con IP móvil en correo).
