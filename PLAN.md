@@ -80,8 +80,8 @@ Hecha con los conectores Tukán (solo lectura). Detalle con IPs en el informe pr
 - [x] 0 actualizaciones de seguridad pendientes, no hace falta reiniciar.
 - [x] Sin usuarios root nuevos, sin ld.so.preload, llaves SSH sin cambios raros. Los archivos nuevos en cron/systemd/sudoers son de programas propios (conector Tukán, switcher SRT, RustDesk, tareas de las apps).
 Nuevos pendientes:
-- [ ] ERP: el panel de Restreamer (puerto 13000) está abierto a internet (Docker se salta UFW). Cerrarlo igual que 8080/8081/4443.
-- [ ] Correo: quitar las reglas "casa" del firewall que apuntan a una IP de datos móviles compartida (CGNAT); usar Tailscale.
+- [x] ERP: el panel de Restreamer (puerto 13000) está abierto a internet. Lo usa el Panel QF desde dentro del servidor. **Decisión del 16 dic: se deja abierto.**
+- [x] Correo: reglas "casa" del firewall (IP de datos móviles compartida), creadas el 10 dic para entrar a Hestia desde el celular. **Decisión del 16 dic: se dejan.**
 - [ ] ERP: limpiar reglas viejas de UFW (5000/tcp y Apache Full) que ya no se usan.
 - [ ] Apps: CUPS (impresión) y Chromium instalados por snap; si no se usan, quitar CUPS.
 - [ ] qfcorp y qfai no se revisaron esta vez (no hay conector); revisar desde Remoto QF.
