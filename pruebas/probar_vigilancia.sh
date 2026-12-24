@@ -24,7 +24,7 @@ python3 "$S/telegram.py" "$S" "$PUERTO" & PID=$!
 sleep 1
 
 W="$R/var/www"
-mkdir -p "$R"/etc/{sudoers.d,cron.d,ssh,systemd/system,qf-monitor} "$R"/root/.ssh "$R"/{tmp,var/tmp,dev/shm} "$W"/{sitio,suelto} "$R/var/spool/cron/crontabs"
+mkdir -p "$R"/etc/{sudoers.d,cron.d,ssh,systemd/system,qf-monitor} "$R"/root/.ssh "$R"/{tmp,var/tmp,dev/shm} "$W"/{sitio,suelto} "$R/var/spool/cron/crontabs" "$R/var/run"
 printf 'root:x:0:0::/root:/bin/bash\nnobody:x:65534:65534::/:/usr/sbin/nologin\n' > "$R/etc/passwd"
 printf 'root:!:1::::::\n' > "$R/etc/shadow"
 printf 'sudo:x:27:\ndocker:x:99:\n' > "$R/etc/group"
@@ -78,4 +78,9 @@ echo "8. Muchos PHP sueltos"
 for i in $(seq 1 40); do echo '<?php' > "$W/suelto/ñandú_$i.php"; done
 echo 'otro:x:1002:1002::/home/otro:/bin/bash' >> "$R/etc/passwd"; correr semanal
 bien "corta la lista y no tapa el usuario nuevo" 'tiene "… y 31 más" && tiene "usuario: otro"'
+echo "9. Dar algo por conocido"
+echo 'amigo:x:1003:1003::/home/amigo:/bin/bash' >> "$R/etc/passwd"; correr aceptar
+bien "aceptar no manda nada" '[ $COD = 0 ] && [ -z "$M" ]'
+touch "$R/var/run/reboot-required"; correr semanal
+bien "después no lo repite, y recuerda el reinicio" '! tiene "amigo" && tiene "Falta reiniciar"'
 echo; [ "$FALLAS" = 0 ] && echo "TODO BIEN" || { echo "$FALLAS FALLAS. Último mensaje:"; echo "$M"; cat "$S/salida"; exit 1; }

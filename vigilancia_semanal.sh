@@ -8,6 +8,7 @@
 #  Uso (como root):
 #    vigilancia_semanal.sh semanal   -> revisa, avisa y guarda la foto nueva
 #    vigilancia_semanal.sh ver       -> revisa y muestra en pantalla (no avisa ni guarda)
+#    vigilancia_semanal.sh aceptar   -> ya revisé lo que muestra "ver": lo da por conocido, sin avisar
 #    vigilancia_semanal.sh prueba    -> manda un mensaje de prueba
 #
 #  Ajustes opcionales: /etc/qf-seguridad.conf   (ejemplo:  NOMBRE="ERP")
@@ -31,8 +32,8 @@ NOMBRE="$(hostname -s 2>/dev/null || hostname)"
 
 MODO="${1:-}"
 case "$MODO" in
-  semanal|ver|prueba) ;;
-  *) echo "Uso: $0 semanal | ver | prueba"; exit 2 ;;
+  semanal|ver|aceptar|prueba) ;;
+  *) echo "Uso: $0 semanal | ver | aceptar | prueba"; exit 2 ;;
 esac
 if [ "$(id -u)" -ne 0 ]; then echo "Hay que correrlo con sudo"; exit 1; fi
 
@@ -158,8 +159,8 @@ awk '
   /^\[CRITICO\]/ {t=$0; sub(/^\[CRITICO\] */,"",t); sub(/:$/,"",t); print "C\t" t; c=1; next}
   /^\[AVISO\]/   {a=$0; sub(/^\[AVISO\] */,"",a); sub(/:$/,"",a); print "A\t" a; c=0; next}
   /^\[OK\]/      {c=0; next}
-  c && /^ *>> /  {d=$0; sub(/^ *>> */,"",d); gsub(/pid [0-9]+/,"pid",d); print "C\t" t " → " d}
-' "$REPORTE" | sed -E '/^A/s/^A\t[0-9]+ /A\tVarios: /; /^A/s/\(de [0-9]+ en total\)//' | sort -u > "$TMP/hallazgos"
+  c && /^ *>> /  {d=$0; sub(/^ *>> */,"",d); gsub(/pid [0-9]+/,"pid",d); print "C\t" t "\t" d}
+' "$REPORTE" | sed -E '/^A/{s/^A\t[0-9]+ (.)/A\t\U\1/; s/ *\(de [0-9]+ en total\)//}' | sort -u > "$TMP/hallazgos"
 
 # ---------- Comparar con la foto anterior ----------
 PRIMERA=no
@@ -189,12 +190,14 @@ lista() {   # $1 archivo ya filtrado: máximo MAX_LISTA renglones
   [ "$total" -gt "$MAX_LISTA" ] && echo "… y $((total - MAX_LISTA)) más (están en el reporte)"
   return 0
 }
-grep '^C' "$TMP/nuevos" | cut -f2- | sed 's/^/• /' > "$TMP/crit_nuevos"
+# El título una sola vez y debajo sus archivos
+grep '^C' "$TMP/nuevos" | awk -F'\t' '$2!=t {print "• " $2; t=$2} $3!="" {print "   " $3}' > "$TMP/crit_nuevos"
 grep '^A' "$TMP/nuevos" | cut -f2- | sed 's/^/• /' > "$TMP/avisos_nuevos"
 # Los PHP van al final para que nunca tapen un usuario o una llave nueva
 { grep -v '^php' "$TMP/cambios"; grep '^php' "$TMP/cambios"; } | cut -f2- > "$TMP/cambios_txt"
 N_CRIT=$(wc -l < "$TMP/crit_nuevos"); N_CAMB=$(wc -l < "$TMP/cambios_txt"); N_AVI=$(wc -l < "$TMP/avisos_nuevos")
 T_CRIT=$(sed -nE 's/^  CRITICOS: ([0-9]+).*/\1/p' "$REPORTE" | tail -1)
+PEND_SEG=$(sed -nE 's/^\[AVISO\] *([0-9]+) actualizaciones DE SEGURIDAD.*/\1/p' "$REPORTE")
 T_AVI=$(sed -nE 's/.*AVISOS: ([0-9]+).*/\1/p' "$REPORTE" | tail -1)
 
 FECHA="$(TZ=America/Guayaquil date '+%Y-%m-%d_%H%M')"
@@ -213,6 +216,9 @@ FINAL="$DATOS/reportes/reporte_$FECHA.txt"
   if [ "$N_AVI" -gt 0 ];  then echo; echo "Avisos:"; lista "$TMP/avisos_nuevos"; fi
   echo
   echo "En total: $T_CRIT críticos y $T_AVI avisos (incluye los ya conocidos)."
+  # Esto se repite cada semana hasta que se arregle
+  [ -n "$PEND_SEG" ] && echo "Actualizaciones de seguridad pendientes: $PEND_SEG"
+  [ -f "$RAIZ/var/run/reboot-required" ] && echo "Falta reiniciar el servidor para terminar de actualizar"
   echo "Usuarios: $(cuenta '^usuario' "$TMP/foto") · Llaves SSH: $(cuenta '^llave' "$TMP/foto")"
   echo "Reporte: $FINAL"
 } > "$TMP/mensaje"
@@ -220,8 +226,8 @@ FINAL="$DATOS/reportes/reporte_$FECHA.txt"
 if [ "$MODO" = ver ]; then cat "$TMP/mensaje"; echo "(modo ver: no se avisó ni se guardó nada)"; exit 0; fi
 
 { cat "$REPORTE"; echo; echo "===== CAMBIOS DESDE LA REVISION ANTERIOR ====="; cat "$TMP/cambios_txt"; } > "$FINAL"
-enviar "$(cat "$TMP/mensaje")" || exit 1
+if [ "$MODO" = semanal ]; then enviar "$(cat "$TMP/mensaje")" || exit 1; fi
 # La foto se guarda solo si el aviso llegó: así un cambio nunca se pierde sin avisar
 mv "$TMP/foto" "$DATOS/foto"; mv "$TMP/hallazgos" "$DATOS/hallazgos"
 find "$DATOS/reportes" -name 'reporte_*.txt' -mtime +120 -delete
-echo "Aviso enviado. Reporte: $FINAL"
+echo "Listo ($MODO). Reporte: $FINAL"

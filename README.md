@@ -45,6 +45,7 @@ git clone https://github.com/qfcorp/seguridad-servidores.git /tmp/qf-seg && sudo
 | Para qué | Comando |
 |---|---|
 | Ver cómo está ahora, sin mandar nada | `sudo /usr/local/lib/qf-seguridad/vigilancia_semanal.sh ver` |
+| Ya revisé lo que muestra `ver`: darlo por conocido | `sudo /usr/local/lib/qf-seguridad/vigilancia_semanal.sh aceptar` |
 | Correrla ya y recibir el aviso | `sudo systemctl start qf-seguridad` |
 | Ver los reportes completos | `sudo ls /var/lib/qf-seguridad/reportes` |
 | Quitarla | `sudo bash /tmp/qf-seg/instalar_vigilancia.sh --quitar` |
