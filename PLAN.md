@@ -1,6 +1,6 @@
 # Bloc de notas — Seguridad de servidores QF
 
-Última actualización: 2026-12-16
+Última actualización: 2026-12-23
 
 ## Objetivo
 Revisar los 5 servidores (correo/HestiaCP, ERP, apps/Tukán, qfcorp, qfai/Tonka), encontrar puertas traseras o configuraciones peligrosas y cerrarlas.
@@ -60,7 +60,7 @@ Hecho y verificado el 1 dic 2026:
 Pendiente:
 Pendientes conocidos de antes (el detalle está en las notas del chat, no aquí, porque el repo es público):
 - [ ] Rotar el token del bot de alertas y guardarlo en un archivo con permiso 600.
-- [ ] Revisar y quitar llaves SSH antiguas que ya no se usan.
+- [x] Revisar y quitar llaves SSH antiguas que ya no se usan. (23 dic)
 - [ ] Completar las actualizaciones del sistema pendientes.
 - [ ] Mover credenciales del código a variables de entorno.
 
@@ -82,16 +82,27 @@ Hecha con los conectores Tukán (solo lectura). Detalle con IPs en el informe pr
 Nuevos pendientes:
 - [x] ERP: el panel de Restreamer (puerto 13000) está abierto a internet. Lo usa el Panel QF desde dentro del servidor. **Decisión del 16 dic: se deja abierto.**
 - [x] Correo: reglas "casa" del firewall (IP de datos móviles compartida), creadas el 10 dic para entrar a Hestia desde el celular. **Decisión del 16 dic: se dejan.**
-- [ ] ERP: limpiar reglas viejas de UFW (5000/tcp y Apache Full) que ya no se usan.
+- [x] ERP: limpiar reglas viejas de UFW (5000/tcp y Apache Full) que ya no se usan. (23 dic)
 - [ ] Apps: CUPS (impresión) y Chromium instalados por snap; si no se usan, quitar CUPS.
 - [ ] qfcorp y qfai no se revisaron esta vez (no hay conector); revisar desde Remoto QF.
 
-## Fase 4 — Vigilancia automática ⏳ PENDIENTE
-- [ ] Correr la auditoría cada semana y mandar el resumen al bot de Telegram (qfserver).
-- [ ] Avisar por Telegram si aparece un usuario nuevo, una llave SSH nueva o un PHP nuevo.
+## Alerta "conexiones altas" ERP — 18 dic 2026 ✅ investigada
+- [x] Causa: un escáner (Google Cloud) pidió ~270 rutas tipo .env/phpinfo a las 04:59 (hora servidor). CrowdSec lo bloqueó en el mismo minuto. Las conexiones cerradas (TIME-WAIT) inflaron el conteo de las 05:00.
+- [x] Sin fuga: todo 404, salvo crm.tupassec.com que devuelve su página normal para cualquier ruta. No hay archivos .env en /var/www.
+- [x] Ajustado `chequeo-salud-servidor.sh` (con permiso, 18 dic): ahora cuenta solo conexiones TCP activas (ESTAB) y avisa desde 500. Respaldo: `chequeo-salud-servidor.sh.bak_20261218`. Probado: normal = 0 avisos; forzado = 1 aviso.
+
+## Fase 4 — Vigilancia automática ✅ EN MARCHA (23 dic 2026)
+- [x] Cada lunes 8:10 (hora de Ecuador) corre la auditoría y manda el resumen al bot de Telegram (`vigilancia_semanal.sh`).
+- [x] El mismo aviso dice si apareció, cambió o desapareció un usuario, administrador, llave SSH, permiso sudo,
+  tarea programada o servicio, y si apareció un PHP que no vino por git.
+- [x] Probado en entorno simulado con un intruso de mentira (`pruebas/probar_vigilancia.sh`).
+- [x] Instalado en Correo, ERP, Apps y la laptop qfcorp.
+- [ ] qfai (Tonka): falta, no hay acceso de administrador ahí.
 
 ## Registro de cambios
 - 2026-11-07: v1.0 del script creada y probada.
 - 2026-12-01: añadido `revision_ataques.sh`, `resumen.sh` y quinto servidor (qfai). Fase 2 terminada (qfai parcial).
 - 2026-12-01: Fase 3: SSH solo llaves y cerrado a internet, fail2ban, firewall ERP, CrowdSec en los 3 VPS.
+- 2026-12-18: alerta de conexiones altas en ERP = escaneo bloqueado por CrowdSec; falsa alarma del chequeo de salud.
 - 2026-12-16: revisión de control de los 3 VPS: protecciones del 1 dic siguen bien; 2 puntos nuevos (Restreamer abierto en ERP, regla "casa" con IP móvil en correo).
+- 2026-12-23: vigilancia semanal con aviso por Telegram (Fase 4).
