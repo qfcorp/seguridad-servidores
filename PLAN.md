@@ -86,6 +86,11 @@ Nuevos pendientes:
 - [ ] Apps: CUPS (impresión) y Chromium instalados por snap; si no se usan, quitar CUPS.
 - [ ] qfcorp y qfai no se revisaron esta vez (no hay conector); revisar desde Remoto QF.
 
+## Alerta "conexiones altas" ERP — 18 dic 2026 ✅ investigada
+- [x] Causa: un escáner (Google Cloud) pidió ~270 rutas tipo .env/phpinfo a las 04:59 (hora servidor). CrowdSec lo bloqueó en el mismo minuto. Las conexiones cerradas (TIME-WAIT) inflaron el conteo de las 05:00.
+- [x] Sin fuga: todo 404, salvo crm.tupassec.com que devuelve su página normal para cualquier ruta. No hay archivos .env en /var/www.
+- [x] Ajustado `chequeo-salud-servidor.sh` (con permiso, 18 dic): ahora cuenta solo conexiones TCP activas (ESTAB) y avisa desde 500. Respaldo: `chequeo-salud-servidor.sh.bak_20261218`. Probado: normal = 0 avisos; forzado = 1 aviso.
+
 ## Fase 4 — Vigilancia automática ⏳ PENDIENTE
 - [ ] Correr la auditoría cada semana y mandar el resumen al bot de Telegram (qfserver).
 - [ ] Avisar por Telegram si aparece un usuario nuevo, una llave SSH nueva o un PHP nuevo.
@@ -94,4 +99,5 @@ Nuevos pendientes:
 - 2026-11-07: v1.0 del script creada y probada.
 - 2026-12-01: añadido `revision_ataques.sh`, `resumen.sh` y quinto servidor (qfai). Fase 2 terminada (qfai parcial).
 - 2026-12-01: Fase 3: SSH solo llaves y cerrado a internet, fail2ban, firewall ERP, CrowdSec en los 3 VPS.
+- 2026-12-18: alerta de conexiones altas en ERP = escaneo bloqueado por CrowdSec; falsa alarma del chequeo de salud.
 - 2026-12-16: revisión de control de los 3 VPS: protecciones del 1 dic siguen bien; 2 puntos nuevos (Restreamer abierto en ERP, regla "casa" con IP móvil en correo).

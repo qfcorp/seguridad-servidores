@@ -30,6 +30,28 @@ Muestra las IPs que más intentan entrar, los usuarios que prueban, los logins q
 fail2ban, ataques al correo y a la web, y puertos o bases de datos abiertos a internet.
 Deja el resultado en `/root/ataques_<servidor>_<fecha>.txt`.
 
+## Vigilancia automática: un aviso por Telegram cada lunes
+
+`vigilancia_semanal.sh` corre la auditoría todos los lunes a las 8:10 (hora de Ecuador), compara con la
+semana anterior y manda un mensaje corto al bot de Telegram que el servidor ya usa. Avisa si aparece,
+cambia o desaparece un usuario, un administrador, una llave SSH, un permiso sudo, una tarea programada
+o un servicio, y si aparece un PHP que no vino por git. Lo ya avisado no se repite.
+
+Instalar (cambia `ERP` por el nombre del servidor):
+```bash
+git clone https://github.com/qfcorp/seguridad-servidores.git /tmp/qf-seg && sudo bash /tmp/qf-seg/instalar_vigilancia.sh "ERP"
+```
+
+| Para qué | Comando |
+|---|---|
+| Ver cómo está ahora, sin mandar nada | `sudo /usr/local/lib/qf-seguridad/vigilancia_semanal.sh ver` |
+| Correrla ya y recibir el aviso | `sudo systemctl start qf-seguridad` |
+| Ver los reportes completos | `sudo ls /var/lib/qf-seguridad/reportes` |
+| Quitarla | `sudo bash /tmp/qf-seg/instalar_vigilancia.sh --quitar` |
+
+El token del bot no está en este repositorio: se lee de `/etc/qf-monitor/telegram.conf` en cada servidor.
+Para probar los cambios en un servidor de mentira: `sudo bash pruebas/probar_vigilancia.sh`.
+
 ## Qué revisa
 1. Sistema y actualizaciones
 2. Usuarios root ocultos, contraseñas vacías, sudo sin clave
