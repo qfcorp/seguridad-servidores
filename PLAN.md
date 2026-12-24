@@ -60,7 +60,7 @@ Hecho y verificado el 1 dic 2026:
 Pendiente:
 Pendientes conocidos de antes (el detalle está en las notas del chat, no aquí, porque el repo es público):
 - [ ] Rotar el token del bot de alertas y guardarlo en un archivo con permiso 600.
-- [ ] Revisar y quitar llaves SSH antiguas que ya no se usan.
+- [x] Revisar y quitar llaves SSH antiguas que ya no se usan. (23 dic)
 - [ ] Completar las actualizaciones del sistema pendientes.
 - [ ] Mover credenciales del código a variables de entorno.
 
@@ -82,7 +82,7 @@ Hecha con los conectores Tukán (solo lectura). Detalle con IPs en el informe pr
 Nuevos pendientes:
 - [x] ERP: el panel de Restreamer (puerto 13000) está abierto a internet. Lo usa el Panel QF desde dentro del servidor. **Decisión del 16 dic: se deja abierto.**
 - [x] Correo: reglas "casa" del firewall (IP de datos móviles compartida), creadas el 10 dic para entrar a Hestia desde el celular. **Decisión del 16 dic: se dejan.**
-- [ ] ERP: limpiar reglas viejas de UFW (5000/tcp y Apache Full) que ya no se usan.
+- [x] ERP: limpiar reglas viejas de UFW (5000/tcp y Apache Full) que ya no se usan. (23 dic)
 - [ ] Apps: CUPS (impresión) y Chromium instalados por snap; si no se usan, quitar CUPS.
 - [ ] qfcorp y qfai no se revisaron esta vez (no hay conector); revisar desde Remoto QF.
 
