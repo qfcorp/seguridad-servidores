@@ -34,7 +34,7 @@ Deja el resultado en `/root/ataques_<servidor>_<fecha>.txt`.
 
 `vigilancia_semanal.sh` corre la auditoría todos los lunes a las 8:10 (hora de Ecuador), compara con la
 semana anterior y manda un mensaje corto al bot de Telegram que el servidor ya usa. Avisa si aparece,
-cambia o desaparece un usuario, un administrador, una llave SSH, un permiso sudo, una tarea programada
+cambia o desaparece un usuario, un administrador, una llave SSH, la configuración de SSH, un permiso sudo, una tarea programada
 o un servicio, y si aparece un PHP que no vino por git. Lo ya avisado no se repite.
 
 Instalar (cambia `ERP` por el nombre del servidor):

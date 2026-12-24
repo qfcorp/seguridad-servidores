@@ -28,7 +28,7 @@ mkdir -p "$R"/etc/{sudoers.d,cron.d,ssh,systemd/system,qf-monitor} "$R"/root/.ss
 printf 'root:x:0:0::/root:/bin/bash\nnobody:x:65534:65534::/:/usr/sbin/nologin\n' > "$R/etc/passwd"
 printf 'root:!:1::::::\n' > "$R/etc/shadow"
 printf 'sudo:x:27:\ndocker:x:99:\n' > "$R/etc/group"
-printf 'PermitRootLogin no\nPasswordAuthentication no\n' > "$R/etc/ssh/sshd_config"
+printf 'PermitRootLogin no\nPasswordAuthentication no\nMatch User copia\n  AuthorizedKeysFile /etc/ssh/llaves/%%u\n' > "$R/etc/ssh/sshd_config"
 printf 'TOKEN="123:PRUEBA"\nCHAT_ID="42"\n' > "$R/etc/qf-monitor/telegram.conf"
 echo 'NOMBRE="Servidor de prueba"' > "$R/etc/qf-seguridad.conf"
 ssh-keygen -q -t ed25519 -N '' -C llave-uno -f "$S/k1"; ssh-keygen -q -t ed25519 -N '' -C llave-dos -f "$S/k2"
@@ -83,4 +83,7 @@ echo 'amigo:x:1003:1003::/home/amigo:/bin/bash' >> "$R/etc/passwd"; correr acept
 bien "aceptar no manda nada" '[ $COD = 0 ] && [ -z "$M" ]'
 touch "$R/var/run/reboot-required"; correr semanal
 bien "después no lo repite, y recuerda el reinicio" '! tiene "amigo" && tiene "Falta reiniciar"'
+echo "10. Llave en la carpeta aparte de sshd, y cambio en la configuración de SSH"
+mkdir -p "$R/etc/ssh/llaves"; cp "$S/k2.pub" "$R/etc/ssh/llaves/copia"; echo '# x' >> "$R/etc/ssh/sshd_config"; correr semanal
+bien "avisa las dos cosas" 'tiene "llave SSH: /etc/ssh/llaves/copia" && tiene "cambió configuración SSH"'
 echo; [ "$FALLAS" = 0 ] && echo "TODO BIEN" || { echo "$FALLAS FALLAS. Último mensaje:"; echo "$M"; cat "$S/salida"; exit 1; }

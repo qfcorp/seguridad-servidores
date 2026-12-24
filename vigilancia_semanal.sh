@@ -86,27 +86,45 @@ foto_usuarios() {
     while read -r a; do fila admin "$a" -; done
 }
 
+leer_llaves() {   # $1 = de quién es, $2 = archivo
+  local linea fp op
+  [ -f "$2" ] || return 0
+  while IFS= read -r linea || [ -n "$linea" ]; do
+    case "$linea" in ''|'#'*) continue ;; esac
+    fp="$(printf '%s\n' "$linea" | ssh-keygen -lf - 2>/dev/null | cut -d' ' -f2-)"
+    # Lo que va antes del tipo de llave son sus restricciones (from=, command=...)
+    op="$(printf '%s' "$linea" | sed -E 's/(ssh-|ecdsa-|sk-).*//' | sha256sum | cut -c1-16)"
+    [ -n "$fp" ] || fp="ilegible $(printf '%s' "$linea" | sha256sum | cut -c1-16)"
+    fila llave "$1: $fp" "$op"
+  done < "$2"
+}
+
 foto_llaves() {
-  local u casa f linea fp op
+  local u casa f d
   while IFS=: read -r u _ _ _ _ casa _; do
-    for f in "$RAIZ$casa/.ssh/authorized_keys" "$RAIZ$casa/.ssh/authorized_keys2"; do
-      [ -f "$f" ] || continue
-      while IFS= read -r linea || [ -n "$linea" ]; do
-        case "$linea" in ''|'#'*) continue ;; esac
-        fp="$(printf '%s\n' "$linea" | ssh-keygen -lf - 2>/dev/null | cut -d' ' -f2-)"
-        # Lo que va antes del tipo de llave son sus restricciones (from=, command=...)
-        op="$(printf '%s' "$linea" | sed -E 's/(ssh-|ecdsa-|sk-).*//' | sha256sum | cut -c1-16)"
-        [ -n "$fp" ] || fp="ilegible $(printf '%s' "$linea" | sha256sum | cut -c1-16)"
-        fila llave "$u: $fp" "$op"
-      done < "$f"
-    done
+    leer_llaves "$u" "$RAIZ$casa/.ssh/authorized_keys"
+    leer_llaves "$u" "$RAIZ$casa/.ssh/authorized_keys2"
   done < "$RAIZ/etc/passwd"
+  # sshd también puede leer llaves de una carpeta aparte (AuthorizedKeysFile, incluso dentro de "Match")
+  cat "$RAIZ/etc/ssh/sshd_config" "$RAIZ"/etc/ssh/sshd_config.d/*.conf 2>/dev/null |
+    awk 'tolower($1)=="authorizedkeysfile" {for(i=2;i<=NF;i++) if($i ~ /^\//) print $i}' | tr -d '"' | sort -u |
+    while IFS= read -r f; do
+      case "$f" in
+        *%*) d="${f%%%*}"   # lo que está antes de %u o %h
+             [ "$d" = / ] && continue
+             find "$RAIZ${d%/*}" -type f 2>/dev/null | while IFS= read -r f; do leer_llaves "${f#"$RAIZ"}" "$f"; done ;;
+        *) leer_llaves "$f" "$RAIZ$f" ;;
+      esac
+    done
 }
 
 foto_archivos() {
   local f
   for f in "$RAIZ"/etc/sudoers "$RAIZ"/etc/sudoers.d/*; do
     [ -f "$f" ] && fila sudo "${f#"$RAIZ"}" "$(huella "$f")"
+  done
+  for f in "$RAIZ"/etc/ssh/sshd_config "$RAIZ"/etc/ssh/sshd_config.d/*; do
+    [ -f "$f" ] && fila ssh "${f#"$RAIZ"}" "$(huella "$f")"
   done
   for f in "$RAIZ"/etc/crontab "$RAIZ"/etc/cron.*/* "$RAIZ"/var/spool/cron/crontabs/*; do
     [ -f "$f" ] && fila tarea "${f#"$RAIZ"}" "$(huella "$f")"
@@ -167,7 +185,7 @@ PRIMERA=no
 [ -f "$DATOS/foto" ] && [ -f "$DATOS/hallazgos" ] || PRIMERA=si
 if [ "$PRIMERA" = no ]; then
   awk -F'\t' '
-    BEGIN {n["usuario"]="usuario"; n["admin"]="administrador"; n["llave"]="llave SSH"; n["sudo"]="permiso sudo"
+    BEGIN {n["usuario"]="usuario"; n["admin"]="administrador"; n["llave"]="llave SSH"; n["sudo"]="permiso sudo"; n["ssh"]="configuración SSH"
            n["tarea"]="tarea programada"; n["servicio"]="servicio"; n["php"]="PHP fuera de git"}
     {k=$1 "\t" $2}
     NR==FNR {antes[k]=$3; next}
