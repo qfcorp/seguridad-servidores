@@ -1,6 +1,6 @@
 # Bloc de notas — Seguridad de servidores QF
 
-Última actualización: 2026-12-16
+Última actualización: 2026-12-23
 
 ## Objetivo
 Revisar los 5 servidores (correo/HestiaCP, ERP, apps/Tukán, qfcorp, qfai/Tonka), encontrar puertas traseras o configuraciones peligrosas y cerrarlas.
@@ -91,9 +91,13 @@ Nuevos pendientes:
 - [x] Sin fuga: todo 404, salvo crm.tupassec.com que devuelve su página normal para cualquier ruta. No hay archivos .env en /var/www.
 - [x] Ajustado `chequeo-salud-servidor.sh` (con permiso, 18 dic): ahora cuenta solo conexiones TCP activas (ESTAB) y avisa desde 500. Respaldo: `chequeo-salud-servidor.sh.bak_20261218`. Probado: normal = 0 avisos; forzado = 1 aviso.
 
-## Fase 4 — Vigilancia automática ⏳ PENDIENTE
-- [ ] Correr la auditoría cada semana y mandar el resumen al bot de Telegram (qfserver).
-- [ ] Avisar por Telegram si aparece un usuario nuevo, una llave SSH nueva o un PHP nuevo.
+## Fase 4 — Vigilancia automática ✅ EN MARCHA (23 dic 2026)
+- [x] Cada lunes 8:10 (hora de Ecuador) corre la auditoría y manda el resumen al bot de Telegram (`vigilancia_semanal.sh`).
+- [x] El mismo aviso dice si apareció, cambió o desapareció un usuario, administrador, llave SSH, permiso sudo,
+  tarea programada o servicio, y si apareció un PHP que no vino por git.
+- [x] Probado en entorno simulado con un intruso de mentira (`pruebas/probar_vigilancia.sh`).
+- [x] Instalado en Correo, ERP, Apps y la laptop qfcorp.
+- [ ] qfai (Tonka): falta, no hay acceso de administrador ahí.
 
 ## Registro de cambios
 - 2026-11-07: v1.0 del script creada y probada.
@@ -101,3 +105,4 @@ Nuevos pendientes:
 - 2026-12-01: Fase 3: SSH solo llaves y cerrado a internet, fail2ban, firewall ERP, CrowdSec en los 3 VPS.
 - 2026-12-18: alerta de conexiones altas en ERP = escaneo bloqueado por CrowdSec; falsa alarma del chequeo de salud.
 - 2026-12-16: revisión de control de los 3 VPS: protecciones del 1 dic siguen bien; 2 puntos nuevos (Restreamer abierto en ERP, regla "casa" con IP móvil en correo).
+- 2026-12-23: vigilancia semanal con aviso por Telegram (Fase 4).
